@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0d1424">
+<meta name="description" content="RelayGrid — an interactive resilient event delivery engineering lab.">
+<title>RelayGrid | Event Reliability Control Plane</title>
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<div class="shell">
+<aside class="sidebar">
+  <div class="brand"><span class="logo"><i></i><i></i><i></i><i></i></span><span>relay<span class="accent">grid</span><small>CONTROL PLANE</small></span></div>
+  <div class="workspace"><span class="workspace-icon">R</span><div>Reliability lab<small>Synthetic workspace</small></div><span class="chev">⌄</span></div>
+  <nav aria-label="Dashboard sections">
+    <a href="#overview" class="nav active"><span>◫</span> Overview</a>
+    <a href="#pipeline" class="nav"><span>⌘</span> Delivery pipeline</a>
+    <a href="#events" class="nav"><span>▤</span> Event explorer</a>
+    <a href="#audit" class="nav"><span>◷</span> Audit stream</a>
+  </nav>
+  <section class="side-section"><span class="side-label">ENVIRONMENT</span><div class="side-line"><span class="dot"></span><span id="mode-side">Browser simulation</span></div><div class="side-line muted">Tenant <span class="mono">demo</span></div><div class="side-line muted">Max attempts <span class="mono">4</span></div><div class="side-line muted">Lease <span class="mono">15s</span></div></section>
+  <div class="sidebar-foot"><span class="dot"></span> All data is synthetic<br><span class="muted">No external deliveries</span></div>
+</aside>
+<main>
+<header class="topbar"><div class="breadcrumb">Workspace <span>/</span> Event operations</div><div class="top-actions"><span class="status-chip"><span class="dot"></span><span id="mode">SIMULATION</span></span><button id="pause" class="button subtle" type="button">Ⅱ Pause workers</button></div></header>
+<div class="content">
+<section id="overview">
+  <div class="hero"><div><div class="eyebrow"><span class="dot"></span> EVENT RELIABILITY</div><h1>Delivery control plane<span>.</span></h1><p>Observe every event from intake to delivery. Introduce failures, verify recovery, and trace the decisions.</p></div><button id="traffic" class="button primary" type="button">▶ Generate 12 events</button></div>
+  <div class="notice"><span class="notice-icon">i</span><div><strong id="mode-title">Interactive browser lab</strong><span id="mode-message"> — This uses a local simulation. Run the .NET API for SQLite-backed persistence and real worker leases.</span></div><button id="reset" class="link-button" type="button">Reset demo</button></div>
+  <div class="stats" aria-label="Metrics">
+    <article class="metric"><div class="metric-top"><span>Events accepted</span><span class="metric-icon sky">↘</span></div><strong id="accepted">0</strong><small>Unique envelopes persisted / accepted</small><div class="metric-bottom"><span class="pill sky">INGEST</span><span>Idempotency enforced</span></div></article>
+    <article class="metric"><div class="metric-top"><span>Delivered</span><span class="metric-icon mint">✓</span></div><strong id="delivered">0</strong><small>Successful delivery receipts</small><div class="metric-bottom"><span class="pill mint" id="ratio">0%</span><span>Acceptance-to-delivery</span></div></article>
+    <article class="metric"><div class="metric-top"><span>Retry transitions</span><span class="metric-icon amber">↻</span></div><strong id="retried">0</strong><small>Backoff after recoverable errors</small><div class="metric-bottom"><span class="pill amber" id="queued">0 pending</span><span>Queue depth</span></div></article>
+    <article class="metric"><div class="metric-top"><span>Dead-letter transitions</span><span class="metric-icon rose">!</span></div><strong id="dead">0</strong><small>Terminal failures requiring review</small><div class="metric-bottom"><span class="pill rose" id="dead-current">0 active</span><span id="replayed-label">0 replayed</span></div></article>
+  </div>
+</section>
+<section class="panel pipeline" id="pipeline">
+  <div class="panel-head"><div><h2>Delivery pipeline</h2><p>Live state distribution of the most recent 200 events</p></div><span class="live"><span class="dot"></span> LIVE</span></div>
+  <div class="stages">
+    <div class="stage"><span class="stage-label">Ingress</span><b id="stage-pending">0</b><span>Pending</span><div class="stage-bar"><span></span></div></div>
+    <div class="arrow">→</div>
+    <div class="stage"><span class="stage-label">Worker lease</span><b id="stage-processing">0</b><span>Processing</span><div class="stage-bar blue"><span></span></div></div>
+    <div class="arrow">→</div>
+    <div class="stage"><span class="stage-label">Retry scheduler</span><b id="stage-retry">0</b><span>Awaiting backoff</span><div class="stage-bar amber-bg"><span></span></div></div>
+    <div class="arrow">→</div>
+    <div class="stage"><span class="stage-label">Completed</span><b id="stage-delivered">0</b><span>Delivered</span><div class="stage-bar green"><span></span></div></div>
+    <div class="stage dead-stage"><span class="stage-label">Dead letter</span><b id="stage-dead">0</b><span>Needs attention</span><div class="stage-bar pink"><span></span></div></div>
+  </div>
+  <div class="traffic-chart"><div><h3>Recent delivery activity</h3><span class="muted">Last 12 seconds · transition counts</span></div><div class="chart-key"><span><i class="dot"></i> Delivery</span><span><i class="dot amber-dot"></i> Retry</span><span><i class="dot rose-dot"></i> Dead</span></div><div id="bars" class="bars" aria-label="Recent event transitions"></div></div>
+</section>
+<div class="two-col">
+<section class="panel" id="events">
+  <div class="panel-head"><div><h2>Event explorer</h2><p>Inspect state, attempts and recovery</p></div><span id="event-count" class="count">0 events</span></div>
+  <div class="filter-row"><label class="search"><span>⌕</span><input id="search" aria-label="Search events" placeholder="Search ID or topic"></label><select id="filter" aria-label="Filter event status"><option value="all">All states</option><option>pending</option><option>processing</option><option>retry</option><option>delivered</option><option>dead</option></select></div>
+  <div class="table-scroll"><table><thead><tr><th>EVENT / TOPIC</th><th>STATE</th><th>ATTEMPT</th><th></th></tr></thead><tbody id="jobs"></tbody></table><div id="empty" class="empty">No events yet. Generate traffic or inject an event.</div></div>
+</section>
+<section class="panel lab">
+  <div class="panel-head"><div><h2>Fault injection</h2><p>Run a specific reliability scenario</p></div><span class="pill amber">LAB</span></div>
+  <label for="topic">Event topic</label><select id="topic"><option>order.created</option><option>invoice.ready</option><option>device.alert</option><option>report.completed</option><option>shipment.updated</option></select>
+  <label for="fault">Downstream behavior</label><select id="fault"><option value="none">Healthy · success</option><option value="transient">Transient · recovery after 2 retries</option><option value="poison">Poison · permanent failure (422)</option><option value="persistent">Persistent · exhaust attempts</option></select>
+  <label for="key">Idempotency key</label><div class="input-group"><input id="key" placeholder="evt-unique-key" autocomplete="off"><button class="button subtle" id="new-key" aria-label="Generate new key">↻</button></div>
+  <label for="payload">JSON payload</label><textarea id="payload" rows="3" spellcheck="false">{"orderId":"RG-1042","source":"lab"}</textarea>
+  <button id="inject" class="button primary full">↑ Send event</button>
+  <div class="dupe-row"><button id="duplicate" class="button subtle">Repeat same</button><button id="conflict" class="button subtle">Try conflict</button></div>
+  <div id="feedback" class="feedback" role="status">Generate an event and repeat it to test duplicate protection.</div>
+  <div class="mini-metrics"><span>Duplicates blocked <b id="duplicates">0</b></span><span>Conflicts rejected <b id="conflicts">0</b></span></div>
+</section>
+</div>
+<section class="panel audit-panel" id="audit"><div class="panel-head"><div><h2>Audit stream</h2><p>Chronological evidence for every transition</p></div><span class="live"><span class="dot"></span> STREAMING</span></div><div id="activity"></div></section>
+<footer>RelayGrid · An engineering portfolio project <span>ASP.NET Core · SQLite · Event delivery</span></footer>
+</div>
+</main>
+</div>
+<dialog id="detail"><div class="dialog-heading"><div><h2>Event inspection</h2><p id="detail-id"></p></div><button id="close" class="button subtle" aria-label="Close inspection">×</button></div><div id="detail-body"></div><div class="dialog-actions"><button id="replay" class="button primary" hidden>Repair &amp; replay</button></div></dialog>
+<div class="toast" id="toast" role="status" hidden></div>
+<script type="module" src="./app.mjs"></script>
+</body>
+</html>

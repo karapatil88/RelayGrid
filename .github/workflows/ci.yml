@@ -1,0 +1,21 @@
+name: RelayGrid reliability checks
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  core:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: dotnet build src/RelayGrid.Api/RelayGrid.Api.csproj -c Release
+      - run: dotnet run --project tests/RelayGrid.Checks/RelayGrid.Checks.csproj -c Release
+      - run: node --test tests/js/engine.test.mjs
+      - run: node --check docs/app.mjs

@@ -1,0 +1,7 @@
+.git
+**/bin
+**/obj
+**/data
+*.db*
+node_modules
+test-results
