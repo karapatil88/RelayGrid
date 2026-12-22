@@ -124,5 +124,3 @@ The dashboard uses dependency-free ES modules for the browser lab and the same c
 - Leases use wall-clock time and fixed 15-second duration; the synthetic handler is bounded below that interval. Real long tasks need heartbeat/renewal, storage clock coordination, cancellation handling, and recipient idempotency.
 - No retry jitter is needed for the deterministic learning scenario; production use should add jitter, circuit breakers, per-destination quotas and alerting.
 - GitHub Actions and Docker integration are scaffolded as reproducible configuration; the .NET tests must be run in an SDK-enabled environment before treating this as verified on a given machine.
-
-Built as an AI-assisted portfolio engineering project. Read and run the source before discussing it in an interview. No commercial production experience or performance metrics are implied.
